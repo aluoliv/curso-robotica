@@ -3,1271 +3,302 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Curso de Robótica Educacional :: Formação Continuada</title>
-    <!-- Font Awesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
-    <style>
-        /* --- Reset e Variáveis Globais --- */
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
-
-        :root {
-            --primary: #003c71;
-            --primary-light: #0056a3;
-            --secondary: #ffb81c;
-            --bg-light: #f4f7fa;
-            --text-dark: #2c3e50;
-            --text-light: #7f8c8d;
-            --white: #ffffff;
-            --shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-            --border-radius: 10px;
-            --transition: 0.3s ease;
-        }
-
-        body {
-            background-color: var(--bg-light);
-            color: var(--text-dark);
-            display: flex;
-            min-height: 100vh;
-        }
-
-        /* --- SIDEBAR (Navegação) --- */
-        .sidebar {
-            width: 280px;
-            background: var(--primary);
-            color: var(--white);
-            padding: 2rem 1rem;
-            position: fixed;
-            top: 0;
-            left: 0;
-            height: 100vh;
-            overflow-y: auto;
-            z-index: 1000;
-            transition: transform var(--transition);
-        }
-
-        .sidebar-header {
-            margin-bottom: 2rem;
-            text-align: center;
-        }
-
-        .sidebar-header h1 {
-            font-size: 1.6rem;
-            font-weight: 700;
-            letter-spacing: -0.5px;
-            color: var(--white);
-        }
-
-        .sidebar-header h1 i {
-            color: var(--secondary);
-            margin-right: 8px;
-        }
-
-        .sidebar-header p {
-            font-size: 0.9rem;
-            opacity: 0.8;
-            border-top: 1px solid rgba(255,255,255,0.2);
-            padding-top: 12px;
-            margin-top: 12px;
-        }
-
-        .sidebar-nav ul {
-            list-style: none;
-            padding: 0;
-        }
-
-        .sidebar-nav li {
-            margin-bottom: 6px;
-        }
-
-        .sidebar-nav a {
-            color: rgba(255,255,255,0.8);
-            text-decoration: none;
-            padding: 12px 16px;
-            border-radius: 8px;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            transition: background var(--transition), color var(--transition);
-            font-size: 0.95rem;
-        }
-
-        .sidebar-nav a:hover,
-        .sidebar-nav a.active {
-            background: rgba(255,255,255,0.15);
-            color: var(--white);
-        }
-
-        .sidebar-nav a i {
-            width: 20px;
-            text-align: center;
-            font-size: 1.1rem;
-            color: var(--secondary);
-        }
-
-        .sidebar-nav .module-badge {
-            margin-left: auto;
-            background: var(--secondary);
-            color: var(--primary);
-            font-size: 0.7rem;
-            font-weight: 700;
-            padding: 2px 8px;
-            border-radius: 20px;
-        }
-
-        /* --- MAIN CONTENT --- */
-        .main-content {
-            margin-left: 280px;
-            padding: 2.5rem 3rem;
-            flex: 1;
-            max-width: calc(100% - 280px);
-        }
-
-        .page-section {
-            display: none;
-            animation: fadeIn 0.4s ease;
-        }
-
-        .page-section.active {
-            display: block;
-        }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(15px); }
-            to { opacity: 1; transform: translateY(0); }
-        }
-
-        /* --- CARDS / MODULES --- */
-        .card {
-            background: var(--white);
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
-            padding: 1.8rem 2rem;
-            margin-bottom: 2rem;
-        }
-
-        .card h2 {
-            font-size: 1.8rem;
-            color: var(--primary);
-            margin-bottom: 0.5rem;
-            display: flex;
-            align-items: center;
-            gap: 12px;
-        }
-
-        .card h2 i {
-            color: var(--secondary);
-        }
-
-        .card h3 {
-            font-size: 1.3rem;
-            color: var(--primary-light);
-            margin: 1.5rem 0 1rem 0;
-            border-bottom: 2px solid var(--bg-light);
-            padding-bottom: 8px;
-        }
-
-        .card p, .card li {
-            font-size: 1rem;
-            line-height: 1.7;
-            color: var(--text-dark);
-        }
-
-        .card ul {
-            padding-left: 1.8rem;
-            margin: 0.8rem 0;
-        }
-
-        .card ul li {
-            margin-bottom: 6px;
-        }
-
-        .module-trilha {
-            border-left: 5px solid var(--secondary);
-            margin-bottom: 2rem;
-            transition: all var(--transition);
-        }
-
-        .module-trilha .card {
-            border-radius: 0 var(--border-radius) var(--border-radius) 0;
-            padding: 1.5rem 2rem;
-        }
-
-        .module-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            cursor: pointer;
-        }
-
-        .module-header h3 {
-            margin: 0;
-            border: none;
-            padding: 0;
-            font-size: 1.4rem;
-            color: var(--primary);
-        }
-
-        .module-header .toggle-icon {
-            font-size: 1.5rem;
-            color: var(--primary-light);
-            transition: transform var(--transition);
-        }
-
-        .module-body {
-            margin-top: 1.5rem;
-            padding-top: 1.5rem;
-            border-top: 1px solid #ecf0f1;
-            display: none;
-        }
-
-        .module-body.open {
-            display: block;
-        }
-
-        .module-body .sub-section {
-            margin-bottom: 1.8rem;
-        }
-
-        .module-body .sub-section h4 {
-            font-size: 1.1rem;
-            color: var(--primary-light);
-            margin-bottom: 0.5rem;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .module-body .sub-section h4 i {
-            color: var(--secondary);
-            width: 24px;
-            text-align: center;
-        }
-
-        /* --- VIDEO PLACEHOLDER --- */
-        .video-placeholder {
-            background: #2c3e50;
-            border-radius: 8px;
-            padding: 2rem;
-            text-align: center;
-            color: white;
-            min-height: 200px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-        }
-
-        .video-placeholder i {
-            font-size: 3rem;
-            color: var(--secondary);
-            margin-bottom: 0.8rem;
-        }
-        
-        .video-placeholder p {
-            color: #ddd;
-            margin: 0;
-        }
-
-        /* --- QUIZ --- */
-        .quiz-question {
-            background: var(--bg-light);
-            padding: 1.2rem 1.5rem;
-            border-radius: 8px;
-            margin-bottom: 1rem;
-        }
-
-        .quiz-question p {
-            font-weight: 600;
-            margin-bottom: 0.5rem;
-        }
-
-        .quiz-question label {
-            display: block;
-            padding: 6px 0;
-            cursor: pointer;
-        }
-
-        .quiz-question input[type="radio"] {
-            margin-right: 10px;
-            accent-color: var(--primary);
-        }
-
-        .quiz-feedback {
-            margin-top: 1rem;
-            padding: 0.8rem 1.2rem;
-            border-radius: 6px;
-            font-weight: 500;
-            display: none;
-        }
-
-        .quiz-feedback.success {
-            display: block;
-            background: #d4edda;
-            color: #155724;
-            border: 1px solid #c3e6cb;
-        }
-
-        .quiz-feedback.error {
-            display: block;
-            background: #f8d7da;
-            color: #721c24;
-            border: 1px solid #f5c6cb;
-        }
-
-        .btn {
-            background: var(--primary);
-            color: white;
-            border: none;
-            padding: 10px 24px;
-            border-radius: 6px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background var(--transition);
-            margin-top: 0.5rem;
-        }
-
-        .btn:hover {
-            background: var(--primary-light);
-        }
-
-        .btn-secondary {
-            background: var(--secondary);
-            color: var(--primary);
-        }
-
-        .btn-secondary:hover {
-            background: #e6a800;
-            color: var(--primary);
-        }
-
-        /* --- PDF EMBED --- */
-        .pdf-embed {
-            width: 100%;
-            height: 500px;
-            border: 1px solid #ddd;
-            border-radius: 8px;
-            margin-top: 0.8rem;
-        }
-
-        .pdf-download {
-            margin-top: 1rem;
-            display: inline-block;
-            background: var(--secondary);
-            color: var(--primary);
-            padding: 10px 20px;
-            border-radius: 6px;
-            text-decoration: none;
-            font-weight: 600;
-        }
-
-        .pdf-download i {
-            margin-right: 8px;
-        }
-
-        /* --- RESPONSIVO --- */
-        @media (max-width: 992px) {
-            .sidebar {
-                transform: translateX(-100%);
-                width: 280px;
-            }
-
-            .sidebar.open {
-                transform: translateX(0);
-            }
-
-            .main-content {
-                margin-left: 0;
-                max-width: 100%;
-                padding: 1.5rem;
-            }
-
-            .menu-toggle {
-                display: block !important;
-                position: fixed;
-                top: 1rem;
-                left: 1rem;
-                z-index: 1100;
-                background: var(--primary);
-                color: white;
-                border: none;
-                padding: 10px 14px;
-                border-radius: 8px;
-                font-size: 1.5rem;
-                cursor: pointer;
-                box-shadow: var(--shadow);
-            }
-        }
-
-        .menu-toggle {
-            display: none;
-        }
-
-        .sidebar-close {
-            display: none;
-            text-align: right;
-            margin-bottom: 1.5rem;
-        }
-
-        .sidebar-close button {
-            background: none;
-            border: none;
-            color: white;
-            font-size: 1.8rem;
-            cursor: pointer;
-        }
-
-        @media (max-width: 992px) {
-            .sidebar-close {
-                display: block;
-            }
-        }
-
-        /* --- MISC --- */
-        .highlight-box {
-            background: #e8f4fd;
-            border-left: 5px solid var(--primary);
-            padding: 1.2rem 1.5rem;
-            border-radius: 6px;
-            margin: 1.2rem 0;
-        }
-
-        .grid-2 {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 1.5rem;
-        }
-
-        @media (max-width: 768px) {
-            .grid-2 {
-                grid-template-columns: 1fr;
-            }
-        }
-        
-        .intro-stats {
-            display: flex;
-            gap: 1.5rem;
-            flex-wrap: wrap;
-            margin: 1.2rem 0;
-        }
-        
-        .stat-item {
-            background: var(--bg-light);
-            padding: 0.8rem 1.5rem;
-            border-radius: 30px;
-            font-weight: 600;
-            color: var(--primary);
-        }
-        
-        .stat-item i {
-            color: var(--secondary);
-            margin-right: 6px;
-        }
-    </style>
+    <title>Curso de Formação Continuada em Robótica Educacional</title>
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
-
-    <!-- Botão Toggle para Mobile -->
-    <button class="menu-toggle" id="menuToggle" aria-label="Abrir menu">
-        <i class="fas fa-bars"></i>
-    </button>
-
-    <!-- SIDEBAR -->
-    <aside class="sidebar" id="sidebar">
-        <div class="sidebar-close">
-            <button id="closeSidebar"><i class="fas fa-times"></i></button>
+    <!-- HEADER -->
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo">
+                <i class="fas fa-robot"></i>
+                <span>Robótica Educacional</span>
+            </div>
+            <nav class="header-nav">
+                <button class="nav-btn" onclick="showSection('home')">
+                    <i class="fas fa-home"></i> Início
+                </button>
+                <button class="nav-btn" onclick="showSection('trilha')">
+                    <i class="fas fa-route"></i> Trilha de Aprendizagem
+                </button>
+                <button class="nav-btn" onclick="showSection('sobre')">
+                    <i class="fas fa-info-circle"></i> Sobre o Curso
+                </button>
+            </nav>
+            <div class="user-info">
+                <span class="progress-badge">
+                    <i class="fas fa-trophy"></i>
+                    <span id="progresso-total">0%</span> concluído
+                </span>
+            </div>
         </div>
-        <div class="sidebar-header">
-            <h1><i class="fas fa-robot"></i> Robótica</h1>
-            <p>Formação Continuada · Ensino Fundamental</p>
+    </header>
+
+    <!-- CONTAINER PRINCIPAL -->
+    <div class="main-container">
+
+        <!-- SEÇÃO HOME -->
+        <section id="home" class="section active">
+            <div class="hero-banner">
+                <div class="hero-content">
+                    <h1>Formação Continuada em Robótica Educacional</h1>
+                    <p class="hero-subtitle">Pensamento Computacional no Ensino Fundamental</p>
+                    <p class="hero-desc">Um curso online gratuito para professores da Educação Básica, alinhado à BNCC e à Resolução CNE/CEB nº 02/2025.</p>
+                    <button class="btn-primary btn-large" onclick="showSection('trilha')">
+                        <i class="fas fa-play"></i> Iniciar Curso
+                    </button>
+                </div>
+            </div>
+
+            <div class="content-wrapper">
+                <!-- Introdução -->
+                <div class="info-card">
+                    <h2><i class="fas fa-book-open"></i> Apresentação do Curso</h2>
+                    <p>Este curso foi desenvolvido para professores da Educação Básica que desejam integrar a robótica educacional e o pensamento computacional em suas práticas pedagógicas. A proposta parte do diagnóstico das necessidades formativas docentes e utiliza princípios de Design Instrucional e metodologias ativas.</p>
+
+                    <div class="course-stats">
+                        <div class="stat-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <strong>16 horas</strong>
+                                <span>Carga Horária</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-layer-group"></i>
+                            <div>
+                                <strong>6 Módulos</strong>
+                                <span>Trilha Completa</span>
+                            </div>
+                        </div>
+                        <div class="stat-item">
+                            <i class="fas fa-laptop"></i>
+                            <div>
+                                <strong>100% Online</strong>
+                                <span>Estude no seu ritmo</span>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Justificativa -->
+                <div class="info-card">
+                    <h2><i class="fas fa-lightbulb"></i> Justificativa</h2>
+                    <p>A Resolução CNE/CEB nº 02/2025 e a BNCC estabelecem que todas as redes de ensino devem incorporar, a partir de 2026, competências ligadas ao Pensamento Computacional e à Educação Digital. A robótica educacional fortalece o aprendizado, permitindo que os alunos visualizem problemas e construam soluções práticas.</p>
+                    <p>Entretanto, a maioria dos professores do Ensino Fundamental não possui formação inicial ou continuada específica para integrar a robótica educacional de maneira pedagógica e contextualizada. Este curso busca preencher essa lacuna, oferecendo uma formação acessível, prática e alinhada às demandas curriculares contemporâneas.</p>
+
+                    <div class="highlight-box">
+                        <i class="fas fa-quote-left"></i>
+                        <p>"A robótica educacional, quando integrada de forma interdisciplinar, potencializa a aprendizagem e estimula o pensamento lógico e criativo."</p>
+                    </div>
+                </div>
+
+                <!-- Objetivos -->
+                <div class="info-card">
+                    <h2><i class="fas fa-bullseye"></i> Objetivos de Aprendizagem</h2>
+                    <ul class="objectives-list">
+                        <li><i class="fas fa-check-circle"></i> Compreender os fundamentos da robótica educacional e do pensamento computacional</li>
+                        <li><i class="fas fa-check-circle"></i> Conhecer os principais kits e recursos de robótica disponíveis</li>
+                        <li><i class="fas fa-check-circle"></i> Utilizar ambientes de programação em blocos (Scratch/MakeCode)</li>
+                        <li><i class="fas fa-check-circle"></i> Explorar simuladores virtuais para atividades práticas</li>
+                        <li><i class="fas fa-check-circle"></i> Integrar a robótica ao currículo da BNCC de forma interdisciplinar</li>
+                        <li><i class="fas fa-check-circle"></i> Elaborar sequências didáticas e projetos aplicáveis em sala de aula</li>
+                    </ul>
+                </div>
+
+                <!-- Público-alvo -->
+                <div class="info-card">
+                    <h2><i class="fas fa-users"></i> Público-Alvo</h2>
+                    <p>Professores da Educação Básica (Ensino Fundamental I e II) que desejam:</p>
+                    <ul class="objectives-list">
+                        <li><i class="fas fa-arrow-right"></i> Iniciar ou aprofundar conhecimentos em robótica educacional</li>
+                        <li><i class="fas fa-arrow-right"></i> Integrar tecnologias digitais ao currículo escolar</li>
+                        <li><i class="fas fa-arrow-right"></i> Desenvolver o pensamento computacional em seus alunos</li>
+                        <li><i class="fas fa-arrow-right"></i> Criar atividades interdisciplinares com robótica</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO SOBRE -->
+        <section id="sobre" class="section">
+            <div class="content-wrapper">
+                <div class="info-card">
+                    <h2><i class="fas fa-info-circle"></i> Sobre o Curso</h2>
+                    <p>Este curso é fruto de uma pesquisa de mestrado do Programa de Pós-Graduação em Computação Aplicada da Universidade Presbiteriana Mackenzie, desenvolvida a partir do diagnóstico do perfil formativo de 27 professores da Educação Básica do estado de São Paulo.</p>
+
+                    <h3>Metodologia</h3>
+                    <p>O curso foi estruturado com base no modelo ADDIE de Design Instrucional, utilizando:</p>
+                    <ul class="objectives-list">
+                        <li><i class="fas fa-check"></i> <strong>Metodologias Ativas:</strong> Aprendizagem Baseada em Projetos (PBL) e Sala de Aula Invertida</li>
+                        <li><i class="fas fa-check"></i> <strong>Aprendizagem Criativa:</strong> Projetos, Paixão, Pares e Brincar (Resnick, 2017)</li>
+                        <li><i class="fas fa-check"></i> <strong>Simuladores Gratuitos:</strong> Tinkercad, Scratch e MakeCode</li>
+                        <li><i class="fas fa-check"></i> <strong>Formato Assíncrono:</strong> Estude no seu ritmo, quando e onde quiser</li>
+                    </ul>
+
+                    <h3>Referências Curriculares</h3>
+                    <ul class="objectives-list">
+                        <li><i class="fas fa-book"></i> Base Nacional Comum Curricular (BNCC) - Competência Geral de Cultura Digital</li>
+                        <li><i class="fas fa-book"></i> Resolução CNE/CEB nº 02/2025 - Pensamento Computacional obrigatório</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO TRILHA -->
+        <section id="trilha" class="section">
+            <div class="content-wrapper">
+                <div class="trilha-header">
+                    <h2><i class="fas fa-route"></i> Trilha de Aprendizagem</h2>
+                    <p>Complete os 6 módulos na ordem para obter seu certificado. Cada módulo contém apresentação, material de estudo, videoaulas práticas e um quiz de avaliação.</p>
+                </div>
+
+                <div class="modulos-grid">
+                    <!-- MÓDULO 1 -->
+                    <div class="modulo-card" data-modulo="1" onclick="openModulo(1)">
+                        <div class="modulo-header" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+                            <span class="modulo-num">Módulo 01</span>
+                            <i class="fas fa-graduation-cap modulo-icon"></i>
+                        </div>
+                        <div class="modulo-body">
+                            <h3>Introdução à Robótica Educacional</h3>
+                            <p>Compreender o papel da robótica e do pensamento computacional na BNCC e conhecer a organização do curso.</p>
+                            <div class="modulo-meta">
+                                <span><i class="fas fa-clock"></i> 2h30</span>
+                                <span><i class="fas fa-tasks"></i> 4 atividades</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-1" style="width: 0%"></div>
+                            </div>
+                            <span class="status-badge" id="status-1">Não iniciado</span>
+                        </div>
+                    </div>
+
+                    <!-- MÓDULO 2 -->
+                    <div class="modulo-card" data-modulo="2" onclick="openModulo(2)">
+                        <div class="modulo-header" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                            <span class="modulo-num">Módulo 02</span>
+                            <i class="fas fa-microchip modulo-icon"></i>
+                        </div>
+                        <div class="modulo-body">
+                            <h3>Kits de Robótica</h3>
+                            <p>Identificar e conhecer os componentes: Arduino, Microbit e Kit LEGO Educacional.</p>
+                            <div class="modulo-meta">
+                                <span><i class="fas fa-clock"></i> 2h30</span>
+                                <span><i class="fas fa-tasks"></i> 4 atividades</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-2" style="width: 0%"></div>
+                            </div>
+                            <span class="status-badge" id="status-2">Não iniciado</span>
+                        </div>
+                    </div>
+
+                    <!-- MÓDULO 3 -->
+                    <div class="modulo-card" data-modulo="3" onclick="openModulo(3)">
+                        <div class="modulo-header" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                            <span class="modulo-num">Módulo 03</span>
+                            <i class="fas fa-puzzle-piece modulo-icon"></i>
+                        </div>
+                        <div class="modulo-body">
+                            <h3>Programação em Blocos</h3>
+                            <p>Utilizar ambientes de programação em blocos (Scratch/MakeCode) em desafios simples.</p>
+                            <div class="modulo-meta">
+                                <span><i class="fas fa-clock"></i> 3h</span>
+                                <span><i class="fas fa-tasks"></i> 4 atividades</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-3" style="width: 0%"></div>
+                            </div>
+                            <span class="status-badge" id="status-3">Não iniciado</span>
+                        </div>
+                    </div>
+
+                    <!-- MÓDULO 4 -->
+                    <div class="modulo-card" data-modulo="4" onclick="openModulo(4)">
+                        <div class="modulo-header" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                            <span class="modulo-num">Módulo 04</span>
+                            <i class="fas fa-flask modulo-icon"></i>
+                        </div>
+                        <div class="modulo-body">
+                            <h3>Simuladores e Eletrônica Básica</h3>
+                            <p>Explorar simuladores (Tinkercad) para compreender sensores, atuadores e circuitos básicos.</p>
+                            <div class="modulo-meta">
+                                <span><i class="fas fa-clock"></i> 3h</span>
+                                <span><i class="fas fa-tasks"></i> 4 atividades</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-4" style="width: 0%"></div>
+                            </div>
+                            <span class="status-badge" id="status-4">Não iniciado</span>
+                        </div>
+                    </div>
+
+                    <!-- MÓDULO 5 -->
+                    <div class="modulo-card" data-modulo="5" onclick="openModulo(5)">
+                        <div class="modulo-header" style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);">
+                            <span class="modulo-num">Módulo 05</span>
+                            <i class="fas fa-sitemap modulo-icon"></i>
+                        </div>
+                        <div class="modulo-body">
+                            <h3>Interdisciplinaridade e Sequências Didáticas</h3>
+                            <p>Integrar robótica e pensamento computacional a conteúdos da BNCC, elaborando mini-projetos.</p>
+                            <div class="modulo-meta">
+                                <span><i class="fas fa-clock"></i> 2h30</span>
+                                <span><i class="fas fa-tasks"></i> 4 atividades</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-5" style="width: 0%"></div>
+                            </div>
+                            <span class="status-badge" id="status-5">Não iniciado</span>
+                        </div>
+                    </div>
+
+                    <!-- MÓDULO 6 -->
+                    <div class="modulo-card" data-modulo="6" onclick="openModulo(6)">
+                        <div class="modulo-header" style="background: linear-gradient(135deg, #30cfd0 0%, #330867 100%);">
+                            <span class="modulo-num">Módulo 06</span>
+                            <i class="fas fa-project-diagram modulo-icon"></i>
+                        </div>
+                        <div class="modulo-body">
+                            <h3>Projeto Final</h3>
+                            <p>Elaborar uma sequência didática completa em robótica, adequada à sua realidade escolar.</p>
+                            <div class="modulo-meta">
+                                <span><i class="fas fa-clock"></i> 2h30</span>
+                                <span><i class="fas fa-tasks"></i> 4 atividades</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" id="progress-6" style="width: 0%"></div>
+                            </div>
+                            <span class="status-badge" id="status-6">Não iniciado</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- SEÇÃO DO MÓDULO (DINÂMICA) -->
+        <section id="modulo-content" class="section">
+            <div class="content-wrapper">
+                <button class="btn-back" onclick="showSection('trilha')">
+                    <i class="fas fa-arrow-left"></i> Voltar para Trilha
+                </button>
+                <div id="modulo-dynamic-content"></div>
+            </div>
+        </section>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="main-footer">
+        <div class="footer-content">
+            <p>&copy; 2026 - Curso de Formação Continuada em Robótica Educacional</p>
+            <p>Universidade Presbiteriana Mackenzie | Programa de Pós-Graduação em Computação Aplicada</p>
         </div>
-        <nav class="sidebar-nav">
-            <ul>
-                <li><a href="#" class="active" data-section="intro"><i class="fas fa-home"></i> Início</a></li>
-                <li><a href="#" data-section="start-here"><i class="fas fa-play-circle"></i> Comece Aqui</a></li>
-                <li>
-                    <a href="#" data-section="mod1"><i class="fas fa-cube"></i> Módulo 1 <span class="module-badge">Intro</span></a>
-                </li>
-                <li>
-                    <a href="#" data-section="mod2"><i class="fas fa-microchip"></i> Módulo 2 <span class="module-badge">Kits</span></a>
-                </li>
-                <li>
-                    <a href="#" data-section="mod3"><i class="fas fa-code"></i> Módulo 3 <span class="module-badge">Blocos</span></a>
-                </li>
-                <li>
-                    <a href="#" data-section="mod4"><i class="fas fa-laptop-code"></i> Módulo 4 <span class="module-badge">Simuladores</span></a>
-                </li>
-                <li>
-                    <a href="#" data-section="mod5"><i class="fas fa-project-diagram"></i> Módulo 5 <span class="module-badge">Interdisciplinar</span></a>
-                </li>
-                <li>
-                    <a href="#" data-section="mod6"><i class="fas fa-check-double"></i> Módulo 6 <span class="module-badge">Projeto Final</span></a>
-                </li>
-            </ul>
-        </nav>
-        <div style="margin-top: 2rem; font-size: 0.8rem; opacity: 0.6; text-align: center; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 1rem;">
-            <i class="fas fa-university"></i> Mackenzie · PPGCA<br>
-            <i class="fas fa-calendar-alt"></i> 2026
-        </div>
-    </aside>
+    </footer>
 
-    <!-- MAIN CONTENT -->
-    <main class="main-content" id="mainContent">
-
-        <!-- ==================== INTRO ==================== -->
-        <section id="section-intro" class="page-section active">
-            <div class="card">
-                <h2><i class="fas fa-robot"></i> Curso de Formação Continuada em Robótica Educacional</h2>
-                <p style="font-size: 1.1rem; color: var(--primary-light); margin-bottom: 1.5rem;">
-                    <i class="fas fa-chalkboard-teacher"></i> Desenvolvimento de curso baseado no diagnóstico de 27 professores da Educação Básica do estado de São Paulo.
-                </p>
-
-                <div class="highlight-box">
-                    <h3><i class="fas fa-bullseye"></i> Justificativa</h3>
-                    <p>
-                        A <strong>Resolução CNE/CEB nº 02/2025</strong> torna obrigatória a implementação do Pensamento Computacional e da Educação Digital nas escolas a partir de 2026. 
-                        No entanto, dados da nossa pesquisa indicam que <strong>51,9% dos professores nunca participaram</strong> de formação continuada em robótica educacional, e <strong>85% avaliam seu conhecimento como baixo ou médio</strong>.
-                        Este curso foi desenvolvido para suprir essa lacuna, oferecendo uma formação prática, acessível e alinhada à BNCC, utilizando simuladores gratuitos (Tinkercad, Scratch, MakeCode) e metodologias ativas.
-                    </p>
-                </div>
-
-                <div class="intro-stats">
-                    <span class="stat-item"><i class="fas fa-user-graduate"></i> 27 Professores diagnosticados</span>
-                    <span class="stat-item"><i class="fas fa-chart-pie"></i> 85% conhecimento baixo/médio</span>
-                    <span class="stat-item"><i class="fas fa-clock"></i> 16h · 6 Módulos</span>
-                    <span class="stat-item"><i class="fas fa-laptop"></i> 100% online com simuladores</span>
-                </div>
-
-                <h3><i class="fas fa-list-ul"></i> Objetivos do Curso</h3>
-                <ul>
-                    <li><strong>Geral:</strong> Capacitar professores do Ensino Fundamental para integrar a robótica educacional e o pensamento computacional às suas práticas pedagógicas.</li>
-                    <li><strong>Específicos:</strong>
-                        <ul>
-                            <li>Compreender o papel da robótica e do pensamento computacional na BNCC.</li>
-                            <li>Identificar e utilizar componentes de kits de robótica (Arduino, Microbit, LEGO).</li>
-                            <li>Desenvolver habilidades de programação em blocos (Scratch/MakeCode).</li>
-                            <li>Explorar simuladores virtuais (Tinkercad) para criar circuitos e protótipos.</li>
-                            <li>Elaborar sequências didáticas interdisciplinares com robótica.</li>
-                            <li>Planejar e aplicar um projeto final de robótica na escola.</li>
-                        </ul>
-                    </li>
-                </ul>
-                <p style="margin-top: 1rem;"><i class="fas fa-check-circle" style="color: var(--secondary);"></i> <strong>Metodologia:</strong> Aprendizagem Baseada em Projetos (PBL), Sala de Aula Invertida e aprendizagem criativa, com ênfase na prática com simuladores.</p>
-            </div>
-        </section>
-
-        <!-- ==================== COMEÇE AQUI ==================== -->
-        <section id="section-start-here" class="page-section">
-            <div class="card">
-                <h2><i class="fas fa-play-circle"></i> Comece Aqui</h2>
-                <p>Antes de iniciar os módulos, faça o download do <strong>Material de Apoio</strong> abaixo. Ele contém o guia do curso, dicas de navegação, e um glossário de termos essenciais em robótica educacional.</p>
-                
-                <div style="margin: 1.5rem 0;">
-                    <a href="#" class="pdf-download" download>
-                        <i class="fas fa-file-pdf"></i> Baixar Material de Apoio (PDF)
-                    </a>
-                    <p style="font-size: 0.9rem; color: var(--text-light); margin-top: 8px;">
-                        <i class="fas fa-info-circle"></i> O PDF será incorporado abaixo para visualização online.
-                    </p>
-                </div>
-
-                <!-- PDF EMBED (placeholder) -->
-                <div style="margin-top: 1.5rem;">
-                    <h3><i class="fas fa-eye"></i> Visualização do Material</h3>
-                    <div class="pdf-embed" style="background: #ecf0f1; display: flex; align-items: center; justify-content: center; color: #7f8c8d;">
-                        <div style="text-align: center;">
-                            <i class="fas fa-file-pdf" style="font-size: 4rem; color: var(--secondary);"></i>
-                            <p style="margin-top: 10px;">Arquivo PDF será exibido aqui<br><small>(Substitua o src do iframe pelo link do seu PDF)</small></p>
-                        </div>
-                        <!-- Exemplo de como ficaria com um iframe: 
-                        <iframe src="seu-arquivo.pdf" class="pdf-embed" style="height:500px;"></iframe>
-                        -->
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- ==================== MÓDULOS ==================== -->
-        <!-- Função JS para abrir/fechar módulos e navegação -->
-
-        <!-- MÓDULO 1 -->
-        <section id="section-mod1" class="page-section">
-            <div class="module-trilha">
-                <div class="card">
-                    <div class="module-header" onclick="toggleModule(this)">
-                        <h3><i class="fas fa-cube" style="color: var(--secondary);"></i> Módulo 1: Introdução à robótica educacional e ao curso</h3>
-                        <span class="toggle-icon"><i class="fas fa-chevron-down"></i></span>
-                    </div>
-                    <div class="module-body open">
-                        <div class="sub-section">
-                            <h4><i class="fas fa-bullhorn"></i> Apresentação</h4>
-                            <p>
-                                Neste módulo, você irá compreender o papel da robótica educacional e do pensamento computacional no contexto da <strong>Base Nacional Comum Curricular (BNCC)</strong> e da <strong>Resolução CNE/CEB nº 02/2025</strong>. 
-                                Vamos explorar os fundamentos, as competências gerais da BNCC relacionadas à cultura digital, e como a robótica pode ser uma aliada no desenvolvimento do raciocínio lógico e da criatividade dos alunos.
-                                Também apresentaremos a estrutura do curso e as ferramentas que utilizaremos.
-                            </p>
-                            <div class="highlight-box">
-                                <i class="fas fa-lightbulb" style="color: var(--secondary);"></i> <strong>Objetivo:</strong> Conhecer a organização do curso e compreender a importância da robótica educacional como recurso pedagógico para o desenvolvimento do pensamento computacional.
-                            </div>
-                        </div>
-                        <div class="sub-section">
-                            <h4><i class="fas fa-video"></i> Momento Prática (Videoaula)</h4>
-                            <div class="video-placeholder">
-                                <i class="fas fa-play-circle"></i>
-                                <p><strong>Videoaula 1 - Introdução à Robótica Educacional</strong><br>
-                                <span style="font-size: 0.9rem; opacity: 0.8;">(Duração aproximada: 8 min)</span></p>
-                                <p style="font-size: 0.8rem; margin-top: 8px;">Insira o embed do vídeo (YouTube/Vimeo) aqui.</p>
-                            </div>
-                            <div style="margin-top: 1rem;">
-                                <div class="video-placeholder" style="min-height: 150px;">
-                                    <i class="fas fa-video"></i>
-                                    <p><strong>Videoaula 2 - BNCC e Pensamento Computacional</strong><br>
-                                    <span style="font-size: 0.9rem; opacity: 0.8;">(Duração aproximada: 10 min)</span></p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="sub-section">
-                            <h4><i class="fas fa-question-circle"></i> Quiz - Módulo 1</h4>
-                            <div id="quiz1">
-                                <div class="quiz-question">
-                                    <p>1. Qual competência geral da BNCC está diretamente relacionada ao uso crítico e criativo das tecnologias digitais?</p>
-                                    <label><input type="radio" name="q1" value="a"> a) Competência 4 - Comunicação</label>
-                                    <label><input type="radio" name="q1" value="b"> b) Competência 5 - Cultura Digital</label>
-                                    <label><input type="radio" name="q1" value="c"> c) Competência 7 - Argumentação</label>
-                                    <label><input type="radio" name="q1" value="d"> d) Competência 2 - Pensamento Científico</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>2. O Pensamento Computacional envolve habilidades como:</p>
-                                    <label><input type="radio" name="q2" value="a"> a) Decomposição, reconhecimento de padrões, abstração e algoritmos</label>
-                                    <label><input type="radio" name="q2" value="b"> b) Memorização de fórmulas e cálculos</label>
-                                    <label><input type="radio" name="q2" value="c"> c) Leitura e interpretação de textos literários</label>
-                                    <label><input type="radio" name="q2" value="d"> d) Apenas programação em Python</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>3. De acordo com a pesquisa diagnóstica, qual a principal dificuldade dos professores para trabalhar com robótica?</p>
-                                    <label><input type="radio" name="q3" value="a"> a) Falta de equipamentos</label>
-                                    <label><input type="radio" name="q3" value="b"> b) Falta de formação específica e segurança pedagógica</label>
-                                    <label><input type="radio" name="q3" value="c"> c) Desinteresse dos alunos</label>
-                                    <label><input type="radio" name="q3" value="d"> d) Falta de apoio da gestão</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>4. Qual é o principal objetivo da robótica educacional, segundo a BNCC?</p>
-                                    <label><input type="radio" name="q4" value="a"> a) Formar futuros engenheiros e programadores</label>
-                                    <label><input type="radio" name="q4" value="b"> b) Promover aprendizagem ativa, resolução de problemas e desenvolvimento do pensamento computacional</label>
-                                    <label><input type="radio" name="q4" value="c"> c) Substituir as aulas de matemática</label>
-                                    <label><input type="radio" name="q4" value="d"> d) Reduzir o uso de tecnologias na escola</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>5. O curso de formação continuada proposto tem carga horária total de:</p>
-                                    <label><input type="radio" name="q5" value="a"> a) 8 horas</label>
-                                    <label><input type="radio" name="q5" value="b"> b) 16 horas</label>
-                                    <label><input type="radio" name="q5" value="c"> c) 24 horas</label>
-                                    <label><input type="radio" name="q5" value="d"> d) 40 horas</label>
-                                </div>
-                                <button class="btn" onclick="checkQuiz('quiz1')"><i class="fas fa-check"></i> Verificar respostas</button>
-                                <div id="quiz1-feedback" class="quiz-feedback"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- MÓDULO 2 -->
-        <section id="section-mod2" class="page-section">
-            <div class="module-trilha">
-                <div class="card">
-                    <div class="module-header" onclick="toggleModule(this)">
-                        <h3><i class="fas fa-microchip" style="color: var(--secondary);"></i> Módulo 2: Kits de Robótica</h3>
-                        <span class="toggle-icon"><i class="fas fa-chevron-down"></i></span>
-                    </div>
-                    <div class="module-body">
-                        <div class="sub-section">
-                            <h4><i class="fas fa-bullhorn"></i> Apresentação</h4>
-                            <p>
-                                Neste módulo, você irá conhecer os principais componentes e plataformas de robótica educacional: <strong>Arduino, Microbit e LEGO Education</strong>.
-                                Apesar de muitos professores terem acesso limitado a kits físicos (como apontado na pesquisa, 81,5% conhecem, mas muitos não utilizam), é fundamental entender o funcionamento dos sensores, atuadores e placas controladoras.
-                                Este conhecimento será a base para as simulações que faremos nos módulos seguintes.
-                            </p>
-                            <div class="highlight-box">
-                                <i class="fas fa-lightbulb" style="color: var(--secondary);"></i> <strong>Objetivo:</strong> Identificar e conhecer os componentes principais (Arduino, Microbit, LEGO) e suas aplicações pedagógicas.
-                            </div>
-                        </div>
-                        <div class="sub-section">
-                            <h4><i class="fas fa-video"></i> Momento Prática (Videoaula)</h4>
-                            <div class="video-placeholder">
-                                <i class="fas fa-play-circle"></i>
-                                <p><strong>Videoaula 1 - Componentes e Kits de Robótica</strong><br>
-                                <span style="font-size: 0.9rem; opacity: 0.8;">(Duração aproximada: 12 min)</span></p>
-                            </div>
-                            <div style="margin-top: 1rem;">
-                                <div class="video-placeholder" style="min-height: 150px;">
-                                    <i class="fas fa-video"></i>
-                                    <p><strong>Videoaula 2 - Comparativo: Arduino vs Microbit vs LEGO</strong><br>
-                                    <span style="font-size: 0.9rem; opacity: 0.8;">(Duração aproximada: 10 min)</span></p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="sub-section">
-                            <h4><i class="fas fa-question-circle"></i> Quiz - Módulo 2</h4>
-                            <div id="quiz2">
-                                <div class="quiz-question">
-                                    <p>1. Qual destes é um microcontrolador amplamente utilizado em projetos de robótica educacional?</p>
-                                    <label><input type="radio" name="q2_1" value="a"> a) Scratch</label>
-                                    <label><input type="radio" name="q2_1" value="b"> b) Arduino</label>
-                                    <label><input type="radio" name="q2_1" value="c"> c) Tinkercad</label>
-                                    <label><input type="radio" name="q2_1" value="d"> d) Python</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>2. O Microbit possui quais sensores integrados?</p>
-                                    <label><input type="radio" name="q2_2" value="a"> a) Acelerômetro e bússola</label>
-                                    <label><input type="radio" name="q2_2" value="b"> b) GPS e câmera</label>
-                                    <label><input type="radio" name="q2_2" value="c"> c) Sensor de proximidade e temperatura</label>
-                                    <label><input type="radio" name="q2_2" value="d"> d) Leitor de QR Code</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>3. O kit LEGO Education é conhecido por:</p>
-                                    <label><input type="radio" name="q2_3" value="a"> a) Ser focado apenas em programação textual</label>
-                                    <label><input type="radio" name="q2_3" value="b"> b) Utilizar blocos de montagem e programação visual (Scratch)</label>
-                                    <label><input type="radio" name="q2_3" value="c"> c) Ser um simulador puramente virtual</label>
-                                    <label><input type="radio" name="q2_3" value="d"> d) Não ser adequado para o Ensino Fundamental</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>4. Qual recurso foi mais conhecido pelos professores na pesquisa diagnóstica?</p>
-                                    <label><input type="radio" name="q2_4" value="a"> a) Simuladores virtuais</label>
-                                    <label><input type="radio" name="q2_4" value="b"> b) Programação em texto</label>
-                                    <label><input type="radio" name="q2_4" value="c"> c) Kits físicos de robótica (LEGO, Arduino, Microbit)</label>
-                                    <label><input type="radio" name="q2_4" value="d"> d) Programação em blocos</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>5. Para que serve um atuador em um projeto de robótica?</p>
-                                    <label><input type="radio" name="q2_5" value="a"> a) Coletar dados do ambiente (como temperatura)</label>
-                                    <label><input type="radio" name="q2_5" value="b"> b) Executar uma ação física (como acender um LED ou girar um motor)</label>
-                                    <label><input type="radio" name="q2_5" value="c"> c) Armazenar programas</label>
-                                    <label><input type="radio" name="q2_5" value="d"> d) Conectar o robô à internet</label>
-                                </div>
-                                <button class="btn" onclick="checkQuiz('quiz2')"><i class="fas fa-check"></i> Verificar respostas</button>
-                                <div id="quiz2-feedback" class="quiz-feedback"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- MÓDULO 3 -->
-        <section id="section-mod3" class="page-section">
-            <div class="module-trilha">
-                <div class="card">
-                    <div class="module-header" onclick="toggleModule(this)">
-                        <h3><i class="fas fa-code" style="color: var(--secondary);"></i> Módulo 3: Programação em blocos aplicada à robótica</h3>
-                        <span class="toggle-icon"><i class="fas fa-chevron-down"></i></span>
-                    </div>
-                    <div class="module-body">
-                        <div class="sub-section">
-                            <h4><i class="fas fa-bullhorn"></i> Apresentação</h4>
-                            <p>
-                                A programação em blocos (Scratch, MakeCode) é a porta de entrada para o pensamento computacional. 
-                                Neste módulo, você aprenderá a lógica de programação por meio de blocos, criando sequências de comandos, loops, condicionais e variáveis. 
-                                A pesquisa mostrou que <strong>70,4% dos professores conhecem</strong> a programação em blocos, mas muitos ainda não a utilizam com os alunos (apenas 55,6%). 
-                                Vamos mudar isso com atividades práticas e desafiadoras!
-                            </p>
-                            <div class="highlight-box">
-                                <i class="fas fa-lightbulb" style="color: var(--secondary);"></i> <strong>Objetivo:</strong> Utilizar ambientes de programação em blocos (Scratch/MakeCode) para resolver desafios simples relacionados à robótica.
-                            </div>
-                        </div>
-                        <div class="sub-section">
-                            <h4><i class="fas fa-video"></i> Momento Prática (Videoaula)</h4>
-                            <div class="video-placeholder">
-                                <i class="fas fa-play-circle"></i>
-                                <p><strong>Videoaula 1 - Introdução ao Scratch e MakeCode</strong><br>
-                                <span style="font-size: 0.9rem; opacity: 0.8;">(Duração aproximada: 15 min)</span></p>
-                            </div>
-                            <div style="margin-top: 1rem;">
-                                <div class="video-placeholder" style="min-height: 150px;">
-                                    <i class="fas fa-video"></i>
-                                    <p><strong>Videoaula 2 - Desafios de programação com blocos</strong><br>
-                                    <span style="font-size: 0.9rem; opacity: 0.8;">(Duração aproximada: 12 min)</span></p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="sub-section">
-                            <h4><i class="fas fa-question-circle"></i> Quiz - Módulo 3</h4>
-                            <div id="quiz3">
-                                <div class="quiz-question">
-                                    <p>1. Qual é a estrutura de repetição mais comum em programação em blocos?</p>
-                                    <label><input type="radio" name="q3_1" value="a"> a) Se-Então</label>
-                                    <label><input type="radio" name="q3_1" value="b"> b) Repetir (loop)</label>
-                                    <label><input type="radio" name="q3_1" value="c"> c) Variável</label>
-                                    <label><input type="radio" name="q3_1" value="d"> d) Função</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>2. No Scratch, qual bloco é usado para fazer um personagem se mover 10 passos?</p>
-                                    <label><input type="radio" name="q3_2" value="a"> a) Bloco de som</label>
-                                    <label><input type="radio" name="q3_2" value="b"> b) Bloco de movimento</label>
-                                    <label><input type="radio" name="q3_2" value="c"> c) Bloco de aparência</label>
-                                    <label><input type="radio" name="q3_2" value="d"> d) Bloco de controle</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>3. O MakeCode é comumente utilizado para programar qual dispositivo?</p>
-                                    <label><input type="radio" name="q3_3" value="a"> a) Arduino</label>
-                                    <label><input type="radio" name="q3_3" value="b"> b) Microbit</label>
-                                    <label><input type="radio" name="q3_3" value="c"> c) LEGO Mindstorms</label>
-                                    <label><input type="radio" name="q3_3" value="d"> d) Todos os acima</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>4. O que é uma condicional em programação?</p>
-                                    <label><input type="radio" name="q3_4" value="a"> a) Um comando que se repete infinitamente</label>
-                                    <label><input type="radio" name="q3_4" value="b"> b) Uma estrutura que permite decisões (Se... Então... Senão...)</label>
-                                    <label><input type="radio" name="q3_4" value="c"> c) Um tipo de dado</label>
-                                    <label><input type="radio" name="q3_4" value="d"> d) Uma função matemática</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>5. Na pesquisa, qual percentual de professores já utilizou programação em blocos com os alunos?</p>
-                                    <label><input type="radio" name="q3_5" value="a"> a) 30%</label>
-                                    <label><input type="radio" name="q3_5" value="b"> b) 55,6%</label>
-                                    <label><input type="radio" name="q3_5" value="c"> c) 70,4%</label>
-                                    <label><input type="radio" name="q3_5" value="d"> d) 81,5%</label>
-                                </div>
-                                <button class="btn" onclick="checkQuiz('quiz3')"><i class="fas fa-check"></i> Verificar respostas</button>
-                                <div id="quiz3-feedback" class="quiz-feedback"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- MÓDULO 4 -->
-        <section id="section-mod4" class="page-section">
-            <div class="module-trilha">
-                <div class="card">
-                    <div class="module-header" onclick="toggleModule(this)">
-                        <h3><i class="fas fa-laptop-code" style="color: var(--secondary);"></i> Módulo 4: Simuladores de robótica e eletrônica básica</h3>
-                        <span class="toggle-icon"><i class="fas fa-chevron-down"></i></span>
-                    </div>
-                    <div class="module-body">
-                        <div class="sub-section">
-                            <h4><i class="fas fa-bullhorn"></i> Apresentação</h4>
-                            <p>
-                                Simuladores virtuais são ferramentas poderosas para o ensino de robótica, especialmente quando não há acesso a kits físicos. 
-                                A pesquisa mostrou que <strong>66,7% dos professores conhecem</strong> simuladores como Tinkercad, e <strong>55,6% já os utilizaram</strong> com os alunos. 
-                                Neste módulo, exploraremos o Tinkercad para criar circuitos eletrônicos, programar LEDs, sensores e motores, tudo de forma virtual e gratuita.
-                            </p>
-                            <div class="highlight-box">
-                                <i class="fas fa-lightbulb" style="color: var(--secondary);"></i> <strong>Objetivo:</strong> Explorar simuladores (Tinkercad, etc.) para compreender sensores, atuadores e circuitos básicos em robótica.
-                            </div>
-                        </div>
-                        <div class="sub-section">
-                            <h4><i class="fas fa-video"></i> Momento Prática (Videoaula)</h4>
-                            <div class="video-placeholder">
-                                <i class="fas fa-play-circle"></i>
-                                <p><strong>Videoaula 1 - Introdução ao Tinkercad Circuits</strong><br>
-                                <span style="font-size: 0.9rem; opacity: 0.8;">(Duração aproximada: 15 min)</span></p>
-                            </div>
-                            <div style="margin-top: 1rem;">
-                                <div class="video-placeholder" style="min-height: 150px;">
-                                    <i class="fas fa-video"></i>
-                                    <p><strong>Videoaula 2 - Projetos práticos: LED, sensor de luz e motor</strong><br>
-                                    <span style="font-size: 0.9rem; opacity: 0.8;">(Duração aproximada: 18 min)</span></p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="sub-section">
-                            <h4><i class="fas fa-question-circle"></i> Quiz - Módulo 4</h4>
-                            <div id="quiz4">
-                                <div class="quiz-question">
-                                    <p>1. Qual simulador permite criar circuitos eletrônicos e programar Arduino online?</p>
-                                    <label><input type="radio" name="q4_1" value="a"> a) Scratch</label>
-                                    <label><input type="radio" name="q4_1" value="b"> b) Tinkercad</label>
-                                    <label><input type="radio" name="q4_1" value="c"> c) MakeCode</label>
-                                    <label><input type="radio" name="q4_1" value="d"> d) Minecraft</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>2. No Tinkercad, qual componente é usado para detectar a presença de luz?</p>
-                                    <label><input type="radio" name="q4_2" value="a"> a) Motor</label>
-                                    <label><input type="radio" name="q4_2" value="b"> b) LED</label>
-                                    <label><input type="radio" name="q4_2" value="c"> c) Sensor LDR (Resistor Dependente de Luz)</label>
-                                    <label><input type="radio" name="q4_2" value="d"> d) Potenciômetro</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>3. Um atuador em um circuito é responsável por:</p>
-                                    <label><input type="radio" name="q4_3" value="a"> a) Medir a temperatura</label>
-                                    <label><input type="radio" name="q4_3" value="b"> b) Executar uma ação, como ligar um motor ou acender um LED</label>
-                                    <label><input type="radio" name="q4_3" value="c"> c) Armazenar energia</label>
-                                    <label><input type="radio" name="q4_3" value="d"> d) Conectar o circuito à internet</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>4. Qual a vantagem de usar simuladores na formação docente?</p>
-                                    <label><input type="radio" name="q4_4" value="a"> a) São mais caros que kits físicos</label>
-                                    <label><input type="radio" name="q4_4" value="b"> b) Permitem experimentar sem risco de danos e são acessíveis</label>
-                                    <label><input type="radio" name="q4_4" value="c"> c) Não precisam de computador</label>
-                                    <label><input type="radio" name="q4_4" value="d"> d) São exclusivos para programação em texto</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>5. Segundo a pesquisa, quantos % dos professores conhecem simuladores virtuais?</p>
-                                    <label><input type="radio" name="q4_5" value="a"> a) 37%</label>
-                                    <label><input type="radio" name="q4_5" value="b"> b) 55,6%</label>
-                                    <label><input type="radio" name="q4_5" value="c"> c) 66,7%</label>
-                                    <label><input type="radio" name="q4_5" value="d"> d) 81,5%</label>
-                                </div>
-                                <button class="btn" onclick="checkQuiz('quiz4')"><i class="fas fa-check"></i> Verificar respostas</button>
-                                <div id="quiz4-feedback" class="quiz-feedback"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- MÓDULO 5 -->
-        <section id="section-mod5" class="page-section">
-            <div class="module-trilha">
-                <div class="card">
-                    <div class="module-header" onclick="toggleModule(this)">
-                        <h3><i class="fas fa-project-diagram" style="color: var(--secondary);"></i> Módulo 5: Robótica, interdisciplinaridade e sequências didáticas</h3>
-                        <span class="toggle-icon"><i class="fas fa-chevron-down"></i></span>
-                    </div>
-                    <div class="module-body">
-                        <div class="sub-section">
-                            <h4><i class="fas fa-bullhorn"></i> Apresentação</h4>
-                            <p>
-                                A robótica educacional não é uma disciplina isolada: ela pode e deve ser integrada a diferentes áreas do conhecimento. 
-                                Neste módulo, você aprenderá a elaborar sequências didáticas que articulam robótica, pensamento computacional e os conteúdos da BNCC em Matemática, Ciências, Língua Portuguesa, Arte e outras áreas. 
-                                A interdisciplinaridade é uma das grandes potencialidades da robótica, e a pesquisa mostrou que os professores desejam formar-se para integrar robótica às suas disciplinas.
-                            </p>
-                            <div class="highlight-box">
-                                <i class="fas fa-lightbulb" style="color: var(--secondary);"></i> <strong>Objetivo:</strong> Integrar robótica e pensamento computacional a conteúdos da BNCC, elaborando atividades e mini-projetos interdisciplinares.
-                            </div>
-                        </div>
-                        <div class="sub-section">
-                            <h4><i class="fas fa-video"></i> Momento Prática (Videoaula)</h4>
-                            <div class="video-placeholder">
-                                <i class="fas fa-play-circle"></i>
-                                <p><strong>Videoaula 1 - Modelos de sequências didáticas com robótica</strong><br>
-                                <span style="font-size: 0.9rem; opacity: 0.8;">(Duração aproximada: 14 min)</span></p>
-                            </div>
-                            <div style="margin-top: 1rem;">
-                                <div class="video-placeholder" style="min-height: 150px;">
-                                    <i class="fas fa-video"></i>
-                                    <p><strong>Videoaula 2 - Exemplos práticos: Robótica e matemática, ciências e artes</strong><br>
-                                    <span style="font-size: 0.9rem; opacity: 0.8;">(Duração aproximada: 16 min)</span></p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="sub-section">
-                            <h4><i class="fas fa-question-circle"></i> Quiz - Módulo 5</h4>
-                            <div id="quiz5">
-                                <div class="quiz-question">
-                                    <p>1. A interdisciplinaridade na robótica educacional implica:</p>
-                                    <label><input type="radio" name="q5_1" value="a"> a) Usar robótica apenas em aulas de tecnologia</label>
-                                    <label><input type="radio" name="q5_1" value="b"> b) Conectar conceitos de diferentes disciplinas em projetos práticos</label>
-                                    <label><input type="radio" name="q5_1" value="c"> c) Substituir todas as disciplinas por robótica</label>
-                                    <label><input type="radio" name="q5_1" value="d"> d) Focar apenas em programação</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>2. Um projeto de robótica que envolve cálculo de distâncias e ângulos está relacionado a qual disciplina?</p>
-                                    <label><input type="radio" name="q5_2" value="a"> a) Ciências</label>
-                                    <label><input type="radio" name="q5_2" value="b"> b) Matemática</label>
-                                    <label><input type="radio" name="q5_2" value="c"> c) História</label>
-                                    <label><input type="radio" name="q5_2" value="d"> d) Língua Portuguesa</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>3. O que é uma sequência didática?</p>
-                                    <label><input type="radio" name="q5_3" value="a"> a) Um conjunto de atividades desconectadas</label>
-                                    <label><input type="radio" name="q5_3" value="b"> b) Um plano estruturado de ensino com objetivos, etapas e avaliação</label>
-                                    <label><input type="radio" name="q5_3" value="c"> c) Apenas uma lista de conteúdos</label>
-                                    <label><input type="radio" name="q5_3" value="d"> d) Um teste de múltipla escolha</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>4. Segundo a BNCC, a robótica pode contribuir para o desenvolvimento de qual competência?</p>
-                                    <label><input type="radio" name="q5_4" value="a"> a) Competência 1 - Conhecimento</label>
-                                    <label><input type="radio" name="q5_4" value="b"> b) Competência 5 - Cultura Digital</label>
-                                    <label><input type="radio" name="q5_4" value="c"> c) Competência 8 - Autoconhecimento</label>
-                                    <label><input type="radio" name="q5_4" value="d"> d) Competência 3 - Repertório Cultural</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>5. Na pesquisa, qual percentual de professores busca "trocar experiências com colegas" como estratégia de atualização?</p>
-                                    <label><input type="radio" name="q5_5" value="a"> a) 63%</label>
-                                    <label><input type="radio" name="q5_5" value="b"> b) 85,2%</label>
-                                    <label><input type="radio" name="q5_5" value="c"> c) 96,3%</label>
-                                    <label><input type="radio" name="q5_5" value="d"> d) 40,7%</label>
-                                </div>
-                                <button class="btn" onclick="checkQuiz('quiz5')"><i class="fas fa-check"></i> Verificar respostas</button>
-                                <div id="quiz5-feedback" class="quiz-feedback"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- MÓDULO 6 -->
-        <section id="section-mod6" class="page-section">
-            <div class="module-trilha">
-                <div class="card">
-                    <div class="module-header" onclick="toggleModule(this)">
-                        <h3><i class="fas fa-check-double" style="color: var(--secondary);"></i> Módulo 6: Projeto Final</h3>
-                        <span class="toggle-icon"><i class="fas fa-chevron-down"></i></span>
-                    </div>
-                    <div class="module-body">
-                        <div class="sub-section">
-                            <h4><i class="fas fa-bullhorn"></i> Apresentação</h4>
-                            <p>
-                                Chegamos ao último módulo! Agora é hora de colocar em prática tudo o que aprendemos. 
-                                Você irá elaborar uma <strong>sequência didática completa em robótica</strong>, adequada à sua realidade escolar, para aplicação em contexto real de ensino. 
-                                O projeto final será a culminação do curso e deverá contemplar: objetivos de aprendizagem, etapas, recursos necessários (físicos ou simuladores), integração com a BNCC, e formas de avaliação.
-                            </p>
-                            <div class="highlight-box">
-                                <i class="fas fa-lightbulb" style="color: var(--secondary);"></i> <strong>Objetivo:</strong> Elaborar uma sequência didática completa em robótica, adequada à sua realidade escolar, para aplicação em contexto real de ensino.
-                            </div>
-                        </div>
-                        <div class="sub-section">
-                            <h4><i class="fas fa-video"></i> Momento Prática (Videoaula)</h4>
-                            <div class="video-placeholder">
-                                <i class="fas fa-play-circle"></i>
-                                <p><strong>Videoaula 1 - Estruturação do Projeto Final</strong><br>
-                                <span style="font-size: 0.9rem; opacity: 0.8;">(Duração aproximada: 12 min)</span></p>
-                            </div>
-                            <div style="margin-top: 1rem;">
-                                <div class="video-placeholder" style="min-height: 150px;">
-                                    <i class="fas fa-video"></i>
-                                    <p><strong>Videoaula 2 - Exemplos de projetos finais e dicas de aplicação</strong><br>
-                                    <span style="font-size: 0.9rem; opacity: 0.8;">(Duração aproximada: 15 min)</span></p>
-                                </div>
-                            </div>
-                        </div>
-                        <div class="sub-section">
-                            <h4><i class="fas fa-question-circle"></i> Quiz - Módulo 6</h4>
-                            <div id="quiz6">
-                                <div class="quiz-question">
-                                    <p>1. Um projeto final em robótica educacional deve incluir:</p>
-                                    <label><input type="radio" name="q6_1" value="a"> a) Apenas programação</label>
-                                    <label><input type="radio" name="q6_1" value="b"> b) Objetivos, etapas, recursos, integração curricular e avaliação</label>
-                                    <label><input type="radio" name="q6_1" value="c"> c) Somente a lista de materiais</label>
-                                    <label><input type="radio" name="q6_1" value="d"> d) Um roteiro de aula sem objetivos</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>2. A integração com a BNCC no projeto final é importante porque:</p>
-                                    <label><input type="radio" name="q6_2" value="a"> a) É obrigatória por lei, mas não afeta a prática</label>
-                                    <label><input type="radio" name="q6_2" value="b"> b) Garante que a robótica esteja alinhada às competências curriculares</label>
-                                    <label><input type="radio" name="q6_2" value="c"> c) Não é relevante para a robótica</label>
-                                    <label><input type="radio" name="q6_2" value="d"> d) Apenas para disciplinas de exatas</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>3. Qual recurso pode ser usado no projeto final se não houver kits físicos na escola?</p>
-                                    <label><input type="radio" name="q6_3" value="a"> a) Apenas lousa e giz</label>
-                                    <label><input type="radio" name="q6_3" value="b"> b) Simuladores como Tinkercad</label>
-                                    <label><input type="radio" name="q6_3" value="c"> c) Não é possível fazer robótica sem kits</label>
-                                    <label><input type="radio" name="q6_3" value="d"> d) Apenas programação em texto</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>4. O projeto final deve ser adequado à realidade escolar, considerando:</p>
-                                    <label><input type="radio" name="q6_4" value="a"> a) Apenas a disponibilidade de tempo do professor</label>
-                                    <label><input type="radio" name="q6_4" value="b"> b) Recursos disponíveis, perfil dos alunos e carga horária</label>
-                                    <label><input type="radio" name="q6_4" value="c"> c) Somente a série dos alunos</label>
-                                    <label><input type="radio" name="q6_4" value="d"> d) Apenas os gostos pessoais do professor</label>
-                                </div>
-                                <div class="quiz-question">
-                                    <p>5. A avaliação no projeto final de robótica deve considerar:</p>
-                                    <label><input type="radio" name="q6_5" value="a"> a) Apenas o produto final (robô funcionando)</label>
-                                    <label><input type="radio" name="q6_5" value="b"> b) Processo, colaboração, registro e produto final</label>
-                                    <label><input type="radio" name="q6_5" value="c"> c) Somente a programação</label>
-                                    <label><input type="radio" name="q6_5" value="d"> d) Apenas a criatividade</label>
-                                </div>
-                                <button class="btn" onclick="checkQuiz('quiz6')"><i class="fas fa-check"></i> Verificar respostas</button>
-                                <div id="quiz6-feedback" class="quiz-feedback"></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <script>
-        // ============================================================
-        // NAVEGAÇÃO ENTRE SEÇÕES
-        // ============================================================
-        const navLinks = document.querySelectorAll('.sidebar-nav a[data-section]');
-        const sections = {
-            intro: document.getElementById('section-intro'),
-            'start-here': document.getElementById('section-start-here'),
-            mod1: document.getElementById('section-mod1'),
-            mod2: document.getElementById('section-mod2'),
-            mod3: document.getElementById('section-mod3'),
-            mod4: document.getElementById('section-mod4'),
-            mod5: document.getElementById('section-mod5'),
-            mod6: document.getElementById('section-mod6')
-        };
-
-        function showSection(sectionId) {
-            // Esconde todas as seções
-            Object.values(sections).forEach(s => s.classList.remove('active'));
-            // Mostra a seção alvo
-            if (sections[sectionId]) {
-                sections[sectionId].classList.add('active');
-            }
-            // Atualiza a navegação
-            navLinks.forEach(link => link.classList.remove('active'));
-            const activeLink = document.querySelector(`.sidebar-nav a[data-section="${sectionId}"]`);
-            if (activeLink) activeLink.classList.add('active');
-            // Fecha sidebar em mobile
-            closeSidebar();
-        }
-
-        navLinks.forEach(link => {
-            link.addEventListener('click', (e) => {
-                e.preventDefault();
-                const section = link.dataset.section;
-                showSection(section);
-                // Abre automaticamente o módulo correspondente (se for módulo)
-                if (section.startsWith('mod')) {
-                    const moduleBody = document.querySelector(`#section-${section} .module-body`);
-                    if (moduleBody && !moduleBody.classList.contains('open')) {
-                        moduleBody.classList.add('open');
-                        const icon = document.querySelector(`#section-${section} .toggle-icon i`);
-                        if (icon) {
-                            icon.classList.remove('fa-chevron-down');
-                            icon.classList.add('fa-chevron-up');
-                        }
-                    }
-                }
-            });
-        });
-
-        // ============================================================
-        // TOGGLE DOS MÓDULOS (expande/colapsa)
-        // ============================================================
-        function toggleModule(headerElement) {
-            const moduleBody = headerElement.parentElement.querySelector('.module-body');
-            const icon = headerElement.querySelector('.toggle-icon i');
-            if (moduleBody) {
-                moduleBody.classList.toggle('open');
-                if (icon) {
-                    if (moduleBody.classList.contains('open')) {
-                        icon.classList.remove('fa-chevron-down');
-                        icon.classList.add('fa-chevron-up');
-                    } else {
-                        icon.classList.remove('fa-chevron-up');
-                        icon.classList.add('fa-chevron-down');
-                    }
-                }
-            }
-        }
-
-        // ============================================================
-        // QUIZ SYSTEM
-        // ============================================================
-        function checkQuiz(quizId) {
-            const quizContainer = document.getElementById(quizId);
-            const feedbackDiv = document.getElementById(quizId + '-feedback');
-            const questions = quizContainer.querySelectorAll('.quiz-question');
-            let correctCount = 0;
-            let totalQuestions = questions.length;
-
-            // As respostas corretas
-            const answerKeys = {
-                'quiz1': { q1: 'b', q2: 'a', q3: 'b', q4: 'b', q5: 'b' },
-                'quiz2': { q2_1: 'b', q2_2: 'a', q2_3: 'b', q2_4: 'c', q2_5: 'b' },
-                'quiz3': { q3_1: 'b', q3_2: 'b', q3_3: 'd', q3_4: 'b', q3_5: 'b' },
-                'quiz4': { q4_1: 'b', q4_2: 'c', q4_3: 'b', q4_4: 'b', q4_5: 'c' },
-                'quiz5': { q5_1: 'b', q5_2: 'b', q5_3: 'b', q5_4: 'b', q5_5: 'c' },
-                'quiz6': { q6_1: 'b', q6_2: 'b', q6_3: 'b', q6_4: 'b', q6_5: 'b' }
-            };
-
-            const keys = answerKeys[quizId];
-            if (!keys) {
-                feedbackDiv.textContent = 'Erro: quiz não reconhecido.';
-                feedbackDiv.className = 'quiz-feedback error';
-                return;
-            }
-
-            // Coleta as respostas
-            let allAnswered = true;
-            questions.forEach((q, index) => {
-                const radioName = q.querySelector('input[type="radio"]')?.name;
-                if (radioName) {
-                    const selected = q.querySelector(`input[name="${radioName}"]:checked`);
-                    if (!selected) {
-                        allAnswered = false;
-                    } else {
-                        // Verifica se está correto
-                        if (selected.value === keys[radioName]) {
-                            correctCount++;
-                        }
-                    }
-                }
-            });
-
-            if (!allAnswered) {
-                feedbackDiv.textContent = 'Por favor, responda todas as questões antes de verificar.';
-                feedbackDiv.className = 'quiz-feedback error';
-                return;
-            }
-
-            const grade = (correctCount / totalQuestions) * 100;
-            let message = '';
-            if (grade === 100) {
-                message = '🎉 Excelente! Você acertou todas as questões!';
-                feedbackDiv.className = 'quiz-feedback success';
-            } else if (grade >= 60) {
-                message = `✅ Bom trabalho! Você acertou ${correctCount} de ${totalQuestions} (${grade}%). Revisar os tópicos pode ajudar a consolidar o conhecimento.`;
-                feedbackDiv.className = 'quiz-feedback success';
-            } else {
-                message = `📚 Você acertou ${correctCount} de ${totalQuestions} (${grade}%). Sugerimos revisar o conteúdo do módulo antes de prosseguir.`;
-                feedbackDiv.className = 'quiz-feedback error';
-            }
-            feedbackDiv.textContent = message;
-        }
-
-        // ============================================================
-        // MOBILE SIDEBAR
-        // ============================================================
-        const sidebar = document.getElementById('sidebar');
-        const menuToggle = document.getElementById('menuToggle');
-        const closeSidebarBtn = document.getElementById('closeSidebar');
-
-        function openSidebar() {
-            sidebar.classList.add('open');
-        }
-
-        function closeSidebar() {
-            sidebar.classList.remove('open');
-        }
-
-        menuToggle.addEventListener('click', openSidebar);
-        closeSidebarBtn.addEventListener('click', closeSidebar);
-
-        // Fecha sidebar ao clicar fora (no conteúdo) em mobile
-        document.addEventListener('click', (e) => {
-            if (window.innerWidth <= 992) {
-                const isClickInsideSidebar = sidebar.contains(e.target);
-                const isClickOnToggle = menuToggle.contains(e.target);
-                if (!isClickInsideSidebar && !isClickOnToggle) {
-                    closeSidebar();
-                }
-            }
-        });
-
-        // ============================================================
-        // INICIALIZAÇÃO: abre o módulo 1 por padrão (se estiver na section mod1)
-        // ============================================================
-        // Se a seção ativa for mod1, abre o corpo do módulo
-        const activeSection = document.querySelector('.page-section.active');
-        if (activeSection && activeSection.id === 'section-mod1') {
-            const body = activeSection.querySelector('.module-body');
-            if (body) body.classList.add('open');
-        }
-
-        console.log('Curso de Robótica Educacional - Site carregado!');
-        console.log('Dados da pesquisa: 27 professores, 85% conhecimento baixo/médio.');
-    </script>
+    <script src="js/script.js"></script>
 </body>
 </html>
